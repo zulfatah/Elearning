@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Learning Platform</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .card-hover { transition: all 0.3s ease; }
+    .card-hover:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+    .progress-bar { transition: width 0.5s ease; }
+    .material-locked { opacity: 0.6; cursor: not-allowed; }
+    .material-completed { border-left: 4px solid #10b981; }
+    .material-current { border-left: 4px solid #3b82f6; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.8; } }
+    .btn-primary { transition: all 0.2s ease; }
+    .btn-primary:hover:not(:disabled) { transform: scale(1.02); }
+    .fade-in { animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; }
+    .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 12px; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full bg-slate-50">
+  <div id="app" class="h-full overflow-auto"><!-- Header -->
+   <header id="header" class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 py-4">
+     <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="showHomePage()">
+       <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+        </svg>
+       </div>
+       <h1 id="site-title" class="text-xl font-bold">E-Learning Indonesia</h1>
+      </div>
+      <div id="user-progress" class="hidden sm:flex items-center gap-2 bg-white/20 px-4 py-2 rounded-full">
+       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+       </svg><span id="total-progress" class="text-sm font-medium">0 materi selesai</span>
+      </div>
+     </div>
+    </div>
+   </header><!-- Main Content -->
+   <main class="max-w-6xl mx-auto px-4 py-8"><!-- Home Page -->
+    <div id="home-page" class="fade-in">
+     <div class="text-center mb-10">
+      <h2 id="welcome-text" class="text-3xl md:text-4xl font-bold text-slate-800 mb-3">Selamat Datang di Platform Belajar</h2>
+      <p class="text-slate-600 text-lg">Pilih kelas yang ingin Anda pelajari dan mulai perjalanan belajar Anda</p>
+     </div>
+     <div id="courses-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"><!-- Courses will be rendered here -->
+     </div>
+    </div><!-- Course Detail Page -->
+    <div id="course-page" class="hidden fade-in"><button onclick="showHomePage()" class="flex items-center gap-2 text-emerald-600 hover:text-emerald-700 font-medium mb-6 transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+      </svg> Kembali ke Daftar Kelas </button>
+     <div class="bg-white rounded-2xl shadow-lg overflow-hidden mb-8">
+      <div id="course-header" class="bg-gradient-to-r from-emerald-500 to-teal-500 p-6 md:p-8 text-white">
+       <div class="flex items-start gap-4">
+        <div id="course-icon" class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-3xl flex-shrink-0"></div>
+        <div class="flex-1">
+         <h2 id="course-title" class="text-2xl md:text-3xl font-bold mb-2"></h2>
+         <p id="course-description" class="text-white/90 text-lg"></p>
+        </div>
+       </div>
+       <div class="mt-6">
+        <div class="flex items-center justify-between text-sm mb-2"><span>Progress Kelas</span> <span id="course-progress-text">0%</span>
+        </div>
+        <div class="h-3 bg-white/30 rounded-full overflow-hidden">
+         <div id="course-progress-bar" class="h-full bg-white progress-bar rounded-full" style="width: 0%"></div>
+        </div>
+       </div>
+      </div>
+      <div class="p-6 md:p-8">
+       <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+        <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+        </svg> Silabus Pembelajaran</h3>
+       <div id="syllabus-list" class="space-y-3"><!-- Syllabus items will be rendered here -->
+       </div>
+      </div>
+     </div>
+    </div><!-- Material Page -->
+    <div id="material-page" class="hidden fade-in"><button onclick="showCoursePage(currentCourse.id)" class="flex items-center gap-2 text-emerald-600 hover:text-emerald-700 font-medium mb-6 transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+      </svg> Kembali ke Silabus </button>
+     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6"><!-- Video Section -->
+      <div class="lg:col-span-2">
+       <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+        <div id="video-container" class="video-container bg-slate-900"><!-- YouTube embed will be here -->
+        </div>
+        <div class="p-6">
+         <div class="flex items-center gap-2 text-emerald-600 text-sm font-medium mb-2"><span id="material-number"></span>
+         </div>
+         <h2 id="material-title" class="text-2xl font-bold text-slate-800 mb-3"></h2>
+         <p id="material-description" class="text-slate-600 mb-6"></p>
+         <div id="completion-section" class="border-t pt-6">
+          <div id="not-completed" class="flex flex-col sm:flex-row items-start sm:items-center gap-4"><button id="mark-complete-btn" onclick="markAsComplete()" class="btn-primary bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl font-semibold flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg> Tandai Selesai </button>
+           <p class="text-slate-500 text-sm">Klik setelah selesai menonton video</p>
+          </div>
+          <div id="completed-message" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center gap-3">
+           <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center">
+            <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+           </div>
+           <div>
+            <p class="font-semibold text-emerald-800">Materi Selesai!</p>
+            <p class="text-emerald-600 text-sm">Anda telah menyelesaikan materi ini</p>
+           </div>
+          </div>
+         </div>
+         <div id="navigation-buttons" class="flex flex-col sm:flex-row gap-3 mt-6 pt-6 border-t"><button id="prev-btn" onclick="navigateMaterial('prev')" class="flex-1 px-6 py-3 border-2 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50 rounded-xl font-medium text-slate-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+           </svg> Sebelumnya </button> <button id="next-btn" onclick="navigateMaterial('next')" class="flex-1 px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-medium transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"> Selanjutnya 
+           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+           </svg></button>
+         </div>
+        </div>
+       </div>
+      </div><!-- Sidebar - Material List -->
+      <div class="lg:col-span-1">
+       <div class="bg-white rounded-2xl shadow-lg p-6 sticky top-24">
+        <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+         <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+         </svg> Daftar Materi</h3>
+        <div id="sidebar-materials" class="space-y-2 max-h-96 overflow-y-auto"><!-- Material list will be rendered here -->
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </main><!-- Footer -->
+   <footer class="bg-slate-800 text-white py-8 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 text-center">
+     <p class="text-slate-400">© 2024 E-Learning Indonesia. Belajar kapan saja, di mana saja.</p>
+    </div>
+   </footer>
+  </div>
+  <script>
+    // Course Data
+    const courses = [
+      {
+        id: 'bahasa-arab',
+        title: 'Belajar Bahasa Arab',
+        description: 'Pelajari dasar-dasar bahasa Arab dari huruf hijaiyah hingga percakapan sehari-hari',
+        icon: '🕌',
+        color: 'from-emerald-500 to-teal-500',
+        materials: [
+          {
+            id: 'arab-1',
+            title: 'Pengenalan Huruf Hijaiyah',
+            description: 'Mengenal 28 huruf Arab dan cara pelafalannya dengan benar',
+            videoId: 'qwzP8hCCk7Y',
+            duration: '15 menit'
+          },
+          {
+            id: 'arab-2',
+            title: 'Harakat (Tanda Baca)',
+            description: 'Memahami fathah, kasrah, dhammah, dan tanwin',
+            videoId: 'vDfSJfhXJ6Y',
+            duration: '12 menit'
+          },
+          {
+            id: 'arab-3',
+            title: 'Membaca Kata Sederhana',
+            description: 'Latihan membaca kata-kata Arab sederhana',
+            videoId: 'aCstN6szfzQ',
+            duration: '18 menit'
+          },
+          {
+            id: 'arab-4',
+            title: 'Kosakata Sehari-hari',
+            description: 'Menghafal kosakata Arab untuk percakapan dasar',
+            videoId: 'rT2Q8FrJyZo',
+            duration: '20 menit'
+          }
+        ]
+      },
+      {
+        id: 'tajwid',
+        title: 'Belajar Tajwid',
+        description: 'Kuasai ilmu tajwid untuk membaca Al-Quran dengan tartil dan benar',
+        icon: '📖',
+        color: 'from-blue-500 to-indigo-500',
+        materials: [
+          {
+            id: 'tajwid-1',
+            title: 'Pengenalan Ilmu Tajwid',
+            description: 'Apa itu tajwid dan mengapa penting untuk dipelajari',
+            videoId: 'VvJxEOv3kSI',
+            duration: '10 menit'
+          },
+          {
+            id: 'tajwid-2',
+            title: 'Makharijul Huruf',
+            description: 'Tempat keluarnya huruf-huruf hijaiyah',
+            videoId: 'a-fH0gMdz3k',
+            duration: '25 menit'
+          },
+          {
+            id: 'tajwid-3',
+            title: 'Hukum Nun Mati dan Tanwin',
+            description: 'Izhar, Idgham, Iqlab, dan Ikhfa',
+            videoId: 'RUlXVqOCaHA',
+            duration: '30 menit'
+          },
+          {
+            id: 'tajwid-4',
+            title: 'Hukum Mim Mati',
+            description: 'Ikhfa Syafawi, Idgham Mimi, dan Izhar Syafawi',
+            videoId: '1f-Fov_hJvA',
+            duration: '20 menit'
+          }
+        ]
+      },
+      {
+        id: 'bahasa-inggris',
+        title: 'Belajar Bahasa Inggris',
+        description: 'Tingkatkan kemampuan bahasa Inggris dari dasar hingga mahir',
+        icon: '🌍',
+        color: 'from-purple-500 to-pink-500',
+        materials: [
+          {
+            id: 'english-1',
+            title: 'Basic Grammar',
+            description: 'Pelajari dasar-dasar tata bahasa Inggris',
+            videoId: 'Bd2cSLlKG3Y',
+            duration: '20 menit'
+          },
+          {
+            id: 'english-2',
+            title: 'Common Vocabulary',
+            description: '500 kata bahasa Inggris yang paling sering digunakan',
+            videoId: 'juKd26qkNAw',
+            duration: '25 menit'
+          },
+          {
+            id: 'english-3',
+            title: 'Daily Conversations',
+            description: 'Percakapan sehari-hari dalam bahasa Inggris',
+            videoId: 'G6EKNuVb56k',
+            duration: '30 menit'
+          },
+          {
+            id: 'english-4',
+            title: 'Pronunciation Practice',
+            description: 'Latihan pelafalan yang benar',
+            videoId: 'TvTJHaB5Dzw',
+            duration: '22 menit'
+          }
+        ]
+      }
+    ];
+
+    // State
+    let currentCourse = null;
+    let currentMaterialIndex = 0;
+    let progressData = [];
+    let isLoading = false;
+
+    // Default Config
+    const defaultConfig = {
+      site_title: 'E-Learning Indonesia',
+      welcome_text: 'Selamat Datang di Platform Belajar',
+      primary_color: '#059669',
+      secondary_color: '#ffffff',
+      text_color: '#1e293b',
+      accent_color: '#10b981',
+      surface_color: '#f8fafc'
+    };
+
+    // Data Handler for SDK
+    const dataHandler = {
+      onDataChanged(data) {
+        progressData = data;
+        updateAllProgress();
+      }
+    };
+
+    // Initialize SDKs
+    async function initApp() {
+      // Initialize Element SDK
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (config) => {
+            applyConfig(config);
+          },
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.primary_color || defaultConfig.primary_color,
+                set: (value) => {
+                  config.primary_color = value;
+                  window.elementSdk.setConfig({ primary_color: value });
+                }
+              },
+              {
+                get: () => config.secondary_color || defaultConfig.secondary_color,
+                set: (value) => {
+                  config.secondary_color = value;
+                  window.elementSdk.setConfig({ secondary_color: value });
+                }
+              },
+              {
+                get: () => config.text_color || defaultConfig.text_color,
+                set: (value) => {
+                  config.text_color = value;
+                  window.elementSdk.setConfig({ text_color: value });
+                }
+              },
+              {
+                get: () => config.accent_color || defaultConfig.accent_color,
+                set: (value) => {
+                  config.accent_color = value;
+                  window.elementSdk.setConfig({ accent_color: value });
+                }
+              },
+              {
+                get: () => config.surface_color || defaultConfig.surface_color,
+                set: (value) => {
+                  config.surface_color = value;
+                  window.elementSdk.setConfig({ surface_color: value });
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ['site_title', config.site_title || defaultConfig.site_title],
+            ['welcome_text', config.welcome_text || defaultConfig.welcome_text]
+          ])
+        });
+      }
+
+      // Initialize Data SDK
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize Data SDK');
+        }
+      }
+
+      // Initial render
+      renderCourses();
+      applyConfig(window.elementSdk?.config || defaultConfig);
+    }
+
+    // Apply Config
+    function applyConfig(config) {
+      const siteTitle = document.getElementById('site-title');
+      const welcomeText = document.getElementById('welcome-text');
+      const header = document.getElementById('header');
+
+      if (siteTitle) {
+        siteTitle.textContent = config.site_title || defaultConfig.site_title;
+      }
+      if (welcomeText) {
+        welcomeText.textContent = config.welcome_text || defaultConfig.welcome_text;
+      }
+
+      // Apply colors
+      document.body.style.backgroundColor = config.surface_color || defaultConfig.surface_color;
+      
+      if (header) {
+        header.style.background = `linear-gradient(to right, ${config.primary_color || defaultConfig.primary_color}, ${config.accent_color || defaultConfig.accent_color})`;
+      }
+
+      // Update text colors
+      document.querySelectorAll('.text-slate-800').forEach(el => {
+        el.style.color = config.text_color || defaultConfig.text_color;
+      });
+
+      // Update cards and buttons
+      document.querySelectorAll('.bg-white').forEach(el => {
+        el.style.backgroundColor = config.secondary_color || defaultConfig.secondary_color;
+      });
+    }
+
+    // Render Courses
+    function renderCourses() {
+      const grid = document.getElementById('courses-grid');
+      grid.innerHTML = courses.map(course => {
+        const completedCount = getCompletedCount(course.id);
+        const totalMaterials = course.materials.length;
+        const progressPercent = Math.round((completedCount / totalMaterials) * 100);
+
+        return `
+          <div class="bg-white rounded-2xl shadow-lg overflow-hidden card-hover cursor-pointer" onclick="showCoursePage('${course.id}')">
+            <div class="bg-gradient-to-r ${course.color} p-6">
+              <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-4xl mb-4">
+                ${course.icon}
+              </div>
+              <h3 class="text-xl font-bold text-white">${course.title}</h3>
+            </div>
+            <div class="p-6">
+              <p class="text-slate-600 mb-4">${course.description}</p>
+              <div class="flex items-center justify-between text-sm text-slate-500 mb-3">
+                <span>${totalMaterials} Materi</span>
+                <span>${completedCount}/${totalMaterials} Selesai</span>
+              </div>
+              <div class="h-2 bg-slate-100 rounded-full overflow-hidden mb-4">
+                <div class="h-full bg-gradient-to-r ${course.color} progress-bar rounded-full" style="width: ${progressPercent}%"></div>
+              </div>
+              <button class="w-full py-3 bg-slate-100 hover:bg-slate-200 rounded-xl font-medium text-slate-700 transition-colors">
+                ${completedCount === 0 ? 'Mulai Belajar' : completedCount === totalMaterials ? 'Ulangi Kelas' : 'Lanjutkan'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Show Home Page
+    function showHomePage() {
+      document.getElementById('home-page').classList.remove('hidden');
+      document.getElementById('course-page').classList.add('hidden');
+      document.getElementById('material-page').classList.add('hidden');
+      renderCourses();
+      updateTotalProgress();
+    }
+
+    // Show Course Page
+    function showCoursePage(courseId) {
+      currentCourse = courses.find(c => c.id === courseId);
+      if (!currentCourse) return;
+
+      document.getElementById('home-page').classList.add('hidden');
+      document.getElementById('course-page').classList.remove('hidden');
+      document.getElementById('material-page').classList.add('hidden');
+
+      // Update course header
+      document.getElementById('course-icon').textContent = currentCourse.icon;
+      document.getElementById('course-title').textContent = currentCourse.title;
+      document.getElementById('course-description').textContent = currentCourse.description;
+
+      // Update progress
+      const completedCount = getCompletedCount(currentCourse.id);
+      const totalMaterials = currentCourse.materials.length;
+      const progressPercent = Math.round((completedCount / totalMaterials) * 100);
+      document.getElementById('course-progress-text').textContent = `${progressPercent}%`;
+      document.getElementById('course-progress-bar').style.width = `${progressPercent}%`;
+
+      // Render syllabus
+      renderSyllabus();
+    }
+
+    // Render Syllabus
+    function renderSyllabus() {
+      const list = document.getElementById('syllabus-list');
+      list.innerHTML = currentCourse.materials.map((material, index) => {
+        const isCompleted = isMaterialCompleted(currentCourse.id, material.id);
+        const isUnlocked = index === 0 || isMaterialCompleted(currentCourse.id, currentCourse.materials[index - 1].id);
+        
+        let statusClass = 'bg-slate-50 border-l-4 border-slate-200';
+        let statusIcon = `<div class="w-8 h-8 bg-slate-200 rounded-full flex items-center justify-center text-slate-500 font-bold">${index + 1}</div>`;
+        
+        if (isCompleted) {
+          statusClass = 'material-completed bg-emerald-50';
+          statusIcon = `<div class="w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+          </div>`;
+        } else if (isUnlocked) {
+          statusClass = 'material-current bg-blue-50';
+          statusIcon = `<div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold">${index + 1}</div>`;
+        }
+
+        const clickHandler = isUnlocked ? `onclick="showMaterialPage(${index})"` : '';
+        const cursorClass = isUnlocked ? 'cursor-pointer hover:shadow-md' : 'material-locked';
+
+        return `
+          <div class="${statusClass} ${cursorClass} rounded-xl p-4 transition-all" ${clickHandler}>
+            <div class="flex items-center gap-4">
+              ${statusIcon}
+              <div class="flex-1">
+                <h4 class="font-semibold text-slate-800">${material.title}</h4>
+                <p class="text-slate-500 text-sm">${material.description}</p>
+              </div>
+              <div class="text-right">
+                <span class="text-xs text-slate-400">${material.duration}</span>
+                ${!isUnlocked ? '<div class="text-xs text-slate-400 mt-1">🔒 Terkunci</div>' : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Show Material Page
+    function showMaterialPage(index) {
+      currentMaterialIndex = index;
+      const material = currentCourse.materials[index];
+
+      document.getElementById('home-page').classList.add('hidden');
+      document.getElementById('course-page').classList.add('hidden');
+      document.getElementById('material-page').classList.remove('hidden');
+
+      // Update video
+      document.getElementById('video-container').innerHTML = `
+        <iframe 
+          src="https://www.youtube.com/embed/${material.videoId}?rel=0" 
+          title="${material.title}"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+          allowfullscreen>
+        </iframe>
+      `;
+
+      // Update material info
+      document.getElementById('material-number').textContent = `Materi ${index + 1} dari ${currentCourse.materials.length}`;
+      document.getElementById('material-title').textContent = material.title;
+      document.getElementById('material-description').textContent = material.description;
+
+      // Update completion status
+      const isCompleted = isMaterialCompleted(currentCourse.id, material.id);
+      document.getElementById('not-completed').classList.toggle('hidden', isCompleted);
+      document.getElementById('completed-message').classList.toggle('hidden', !isCompleted);
+
+      // Update navigation buttons
+      updateNavigationButtons();
+
+      // Render sidebar
+      renderSidebarMaterials();
+    }
+
+    // Render Sidebar Materials
+    function renderSidebarMaterials() {
+      const sidebar = document.getElementById('sidebar-materials');
+      sidebar.innerHTML = currentCourse.materials.map((material, index) => {
+        const isCompleted = isMaterialCompleted(currentCourse.id, material.id);
+        const isUnlocked = index === 0 || isMaterialCompleted(currentCourse.id, currentCourse.materials[index - 1].id);
+        const isCurrent = index === currentMaterialIndex;
+
+        let bgClass = 'bg-slate-50';
+        let borderClass = '';
+        if (isCurrent) {
+          bgClass = 'bg-emerald-100';
+          borderClass = 'border-2 border-emerald-500';
+        } else if (isCompleted) {
+          bgClass = 'bg-emerald-50';
+        }
+
+        const clickHandler = isUnlocked ? `onclick="showMaterialPage(${index})"` : '';
+        const cursorClass = isUnlocked ? 'cursor-pointer hover:bg-emerald-50' : 'opacity-50 cursor-not-allowed';
+
+        return `
+          <div class="${bgClass} ${borderClass} ${cursorClass} rounded-lg p-2 transition-colors" ${clickHandler}>
+            <div class="flex items-center gap-2">
+              <div class="w-5 h-5 flex-shrink-0 flex items-center justify-center text-xs">
+                ${isCompleted ? '<span class="text-emerald-500 text-sm">✓</span>' : isUnlocked ? `<span class="text-slate-500 text-xs">${index + 1}</span>` : '<span class="text-xs">🔒</span>'}
+              </div>
+              <span class="text-xs ${isCurrent ? 'font-semibold text-emerald-700' : 'text-slate-600'} truncate">${material.title}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Update Navigation Buttons
+    function updateNavigationButtons() {
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const totalMaterials = currentCourse.materials.length;
+
+      // Previous button
+      prevBtn.disabled = currentMaterialIndex === 0;
+
+      // Next button
+      const canGoNext = currentMaterialIndex < totalMaterials - 1 && 
+                        isMaterialCompleted(currentCourse.id, currentCourse.materials[currentMaterialIndex].id);
+      nextBtn.disabled = !canGoNext;
+
+      if (currentMaterialIndex === totalMaterials - 1) {
+        nextBtn.innerHTML = `
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          Selesai
+        `;
+      } else {
+        nextBtn.innerHTML = `
+          Selanjutnya
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+          </svg>
+        `;
+      }
+    }
+
+    // Navigate Material
+    function navigateMaterial(direction) {
+      if (direction === 'prev' && currentMaterialIndex > 0) {
+        showMaterialPage(currentMaterialIndex - 1);
+      } else if (direction === 'next') {
+        if (currentMaterialIndex < currentCourse.materials.length - 1) {
+          const currentMaterial = currentCourse.materials[currentMaterialIndex];
+          if (isMaterialCompleted(currentCourse.id, currentMaterial.id)) {
+            showMaterialPage(currentMaterialIndex + 1);
+          }
+        } else {
+          // Last material - go back to course page
+          showCoursePage(currentCourse.id);
+        }
+      }
+    }
+
+    // Mark as Complete
+    async function markAsComplete() {
+      if (isLoading) return;
+      
+      const material = currentCourse.materials[currentMaterialIndex];
+      const markBtn = document.getElementById('mark-complete-btn');
+      
+      // Check if already completed
+      if (isMaterialCompleted(currentCourse.id, material.id)) return;
+
+      // Check limit
+      if (progressData.length >= 999) {
+        showToast('Batas penyimpanan tercapai. Hapus beberapa data terlebih dahulu.', 'error');
+        return;
+      }
+
+      isLoading = true;
+      markBtn.disabled = true;
+      markBtn.innerHTML = `
+        <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        Menyimpan...
+      `;
+
+      try {
+        if (window.dataSdk) {
+          const result = await window.dataSdk.create({
+            course_id: currentCourse.id,
+            material_id: material.id,
+            completed: true,
+            completed_at: new Date().toISOString()
+          });
+
+          if (result.isOk) {
+            showToast('Materi berhasil diselesaikan!', 'success');
+          } else {
+            showToast('Gagal menyimpan progress. Silakan coba lagi.', 'error');
+          }
+        }
+      } catch (error) {
+        showToast('Terjadi kesalahan. Silakan coba lagi.', 'error');
+      } finally {
+        isLoading = false;
+        markBtn.disabled = false;
+        markBtn.innerHTML = `
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+          </svg>
+          Tandai Selesai
+        `;
+      }
+    }
+
+    // Helper Functions
+    function isMaterialCompleted(courseId, materialId) {
+      return progressData.some(p => p.course_id === courseId && p.material_id === materialId && p.completed);
+    }
+
+    function getCompletedCount(courseId) {
+      return progressData.filter(p => p.course_id === courseId && p.completed).length;
+    }
+
+    function updateAllProgress() {
+      updateTotalProgress();
+      renderCourses();
+      
+      // Update course page if visible
+      if (!document.getElementById('course-page').classList.contains('hidden') && currentCourse) {
+        const completedCount = getCompletedCount(currentCourse.id);
+        const totalMaterials = currentCourse.materials.length;
+        const progressPercent = Math.round((completedCount / totalMaterials) * 100);
+        document.getElementById('course-progress-text').textContent = `${progressPercent}%`;
+        document.getElementById('course-progress-bar').style.width = `${progressPercent}%`;
+        renderSyllabus();
+      }
+
+      // Update material page if visible
+      if (!document.getElementById('material-page').classList.contains('hidden') && currentCourse) {
+        const material = currentCourse.materials[currentMaterialIndex];
+        const isCompleted = isMaterialCompleted(currentCourse.id, material.id);
+        document.getElementById('not-completed').classList.toggle('hidden', isCompleted);
+        document.getElementById('completed-message').classList.toggle('hidden', !isCompleted);
+        updateNavigationButtons();
+        renderSidebarMaterials();
+      }
+    }
+
+    function updateTotalProgress() {
+      const totalCompleted = progressData.filter(p => p.completed).length;
+      document.getElementById('total-progress').textContent = `${totalCompleted} materi selesai`;
+    }
+
+    // Toast Notification
+    function showToast(message, type = 'info') {
+      const existingToast = document.querySelector('.toast-notification');
+      if (existingToast) existingToast.remove();
+
+      const toast = document.createElement('div');
+      toast.className = `toast-notification fixed bottom-4 right-4 px-6 py-3 rounded-xl shadow-lg z-50 flex items-center gap-2 fade-in ${
+        type === 'success' ? 'bg-emerald-500 text-white' : 
+        type === 'error' ? 'bg-red-500 text-white' : 
+        'bg-slate-700 text-white'
+      }`;
+      
+      const icon = type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ';
+      toast.innerHTML = `<span>${icon}</span><span>${message}</span>`;
+      
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    // Initialize
+    initApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d8dc40e63ca5fc8',t:'MTc3MjkzMDE4OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
